@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAYUDA - Digital Rewards</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5faf6;color:#173b29;font-family:Arial,sans-serif}
+header{background:#138b4c;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin:6px 0 0}
+main{max-width:520px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:16px;margin-bottom:16px;box-shadow:0 3px 15px #0000000b}
+h2{margin-top:0}
+input,button,select{width:100%;padding:14px;margin:8px 0;border-radius:9px;font-size:16px}
+input,select{border:1px solid #d4e4d9}
+button{background:#138b4c;color:white;border:0;font-weight:bold}
+button.secondary{background:#e7f5eb;color:#138b4c}
+.small{text-align:center;color:#64796b;font-size:13px}
+.amount{font-size:32px;color:#138b4c;font-weight:bold}
+.hidden{display:none}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{flex:1;min-width:100px}
+.notice{background:#e7f5eb;padding:12px;border-radius:10px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>SAYUDA</h1>
+<p>Your Digital Rewards Platform</p>
+</header>
+<main>
+<section id="auth" class="card">
+<h2 id="authTitle">Create Account</h2>
+<input id="name" placeholder="Full name">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="register()">Create Account</button>
+<button class="secondary" onclick="login()">Login</button>
+<p class="small" id="message">Create your SAYUDA account.</p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Welcome to SAYUDA</h2>
+<p id="welcome"></p>
+<p>Available rewards</p>
+<div class="amount" id="balance">₦0.00</div>
+<p class="small">Demo balance only. No real money is held.</p>
+</div>
+
+<div class="card">
+<h2>Rewards</h2>
+<p>Daily reward feature is awaiting verified funding and approval.</p>
+<button onclick="claim()">Check Daily Reward</button>
+<p id="rewardMessage" class="small"></p>
+</div>
+
+<div class="card">
+<h2>Deposit information</h2>
+<p>Proposed entry amount: ₦200</p>
+<p class="notice">Real deposits are not enabled. Do not send money to a personal account through this demo.</p>
+</div>
+
+<div class="card">
+<h2>Withdrawal request</h2>
+<input id="withdrawAmount" type="number" min="1" placeholder="Amount in NGN">
+<select id="bank">
+<option value="">Choose payment provider</option>
+<option>Palmpay</option>
+<option>OPay</option>
+<option>Moniepoint</option>
+</select>
+<input id="account" placeholder="Account number">
+<button onclick="withdraw()">Submit demo request</button>
+<p id="withdrawMessage" class="small"></p>
+</div>
+
+<div class="card">
+<h2>Account</h2>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+</section>
+</main>
+<script>
+let currentUser=null;
+function getUsers(){
+return JSON.parse(localStorage.getItem("sayudaUsers")||"{}");
+}
+function register(){
+let name=document.getElementById("name").value.trim();
+let email=document.getElementById("email").value.trim().toLowerCase();
+let password=document.getElementById("password").value;
+let users=getUsers();
+if(!name||!email||password.length<8){
+message.textContent="Enter your name, email and password (8+ characters).";
+return;
+}
+if(users[email]){
+message.textContent="Account already exists. Please login.";
+return;
+}
+users[email]={name:name,password:password,balance:0};
+localStorage.setItem("sayudaUsers",JSON.stringify(users));
+openDashboard(email);
+}
+function login(){
+let email=document.getElementById("email").value.trim().toLowerCase();
+let password=document.getElementById("password").value;
+let user=getUsers()[email];
+if(!user||user.password!==password){
+message.textContent="Incorrect email or password.";
+return;
+}
+openDashboard(email);
+}
+function openDashboard(email){
+currentUser=email;
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("welcome").textContent="Hello, "+getUsers()[email].name;
+document.getElementById("balance").textContent="₦"+getUsers()[email].balance.toFixed(2);
+}
+function claim(){
+document.getElementById("rewardMessage").textContent=
+"Daily rewards are not activated. Funding and verification are required.";
+}
+function withdraw(){
+document.getElementById("withdrawMessage").textContent=
+"Demo only: no real withdrawal has been submitted.";
+}
+function logout(){
+currentUser=null;
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
